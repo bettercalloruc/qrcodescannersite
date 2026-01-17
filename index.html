@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <title>QR Yoxlama</title>
+</head>
+<body>
+  <h2>Bilet Yoxlama</h2>
+  <video id="preview" style="width:100%; max-width:400px;"></video>
+  <p id="result"></p>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script>
+    const resultEl = document.getElementById("result");
+
+    const qrCodeScanner = new Html5Qrcode("preview");
+    qrCodeScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: 250 },
+      async (decodedText) => {
+        const res = await fetch(`http://127.0.0.1:8000/verify/${decodedText}`);
+        const data = await res.json();
+
+        if (data.status === "valid") {
+          resultEl.textContent = "✅ Giriş icazəlidir";
+          resultEl.style.color = "green";
+        } else if (data.status === "used") {
+          resultEl.textContent = "⚠️ Bu bilet artıq istifadə olunub";
+          resultEl.style.color = "orange";
+        } else {
+          resultEl.textContent = "❌ Bilet tapılmadı";
+          resultEl.style.color = "red";
+        }
+      }
+    );
+  </script>
+</body>
+</html>
